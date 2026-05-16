@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Scientific Calculator | Perfect UX</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Inter', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      padding: 20px;
+    }
+
+    .calculator {
+      max-width: 550px;
+      width: 100%;
+      background: rgba(40, 57, 81, 0.85);
+      backdrop-filter: blur(0px);
+      border-radius: 48px;
+      padding: 24px 22px 32px;
+      box-shadow: 0 25px 45px rgba(0, 234, 255, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.2s;
+    }
+
+    .display-area {
+      background: #010102;
+      border-radius: 32px;
+      padding: 20px 22px;
+      margin-bottom: 28px;
+      box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255,255,255,0.05);
+      text-align: right;
+    }
+
+    .memory-indicator {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #6c86a3;
+      letter-spacing: 0.5px;
+    }
+
+    .mem-badge {
+      background: #385876;
+      padding: 4px 10px;
+      border-radius: 40px;
+      font-weight: 600;
+      display: inline-block;
+      color: #7aa2d6;
+      font-size: 11px;
+    }
+
+    .mode-badge {
+      font-size: 11px;
+      background: #1e2f3f;
+      padding: 4px 10px;
+      border-radius: 40px;
+      font-weight: 600;
+    }
+
+    .main-display {
+      font-size: 3.2rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', 'SF Mono', monospace;
+      color: #f0f3f8;
+      word-break: break-word;
+      line-height: 1.2;
+      min-height: 5rem;
+      letter-spacing: 1px;
+    }
+
+    .buttons-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      flex: 1;
+      background: #3b658c;
+      border: none;
+      padding: 16px 0;
+      border-radius: 28px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #eef4ff;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      letter-spacing: 0.5px;
+    }
+
+    button:active {
+      transform: scale(0.96);
+      background: #2a4055;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .operator {
+      background: #243a50;
+      color: #ffbf00;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .function {
+      background: #2d4c6d;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .equal {
+      background: #e67e22;
+      color: white;
+      font-size: 1.4rem;
+      font-weight: bold;
+      box-shadow: 0 5px 0 #b45f1b;
+    }
+
+    .equal:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #b45f1b;
+    }
+
+    .clear {
+      background: #3e2a2f;
+      color: #ff9f7c;
+    }
+
+    .memory {
+      background: #1f3a46;
+      color: #7fcdff;
+      font-size: 0.9rem;
+    }
+
+    .sci-fn {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .deg-rad {
+      background: #15232e;
+      color: #9bb7d4;
+      font-size: 0.7rem;
+      padding: 8px 12px;
+      border-radius: 48px;
+      display: inline-flex;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .deg-rad span {
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 32px;
+      transition: 0.1s;
+    }
+
+    .deg-rad .active {
+      background: #e67e22;
+      color: white;
+    }
+
+    .micro-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .calculator {
+        padding: 16px;
+      }
+      button {
+        padding: 12px 0;
+        font-size: 1rem;
+      }
+      .function {
+        font-size: 0.7rem;
+      }
+      .main-display {
+        font-size: 2.2rem;
+      }
+      .row {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display-area">
+    <div class="memory-indicator">
+      <span id="memLed" class="mem-badge" style="opacity: 0.5;">M</span>
+      <div class="deg-rad" id="degRadToggle">
+        <span id="degMode" class="active">DEG</span>
+        <span id="radMode">RAD</span>
+      </div>
+    </div>
+    <div class="main-display" id="display">0</div>
+  </div>
+
+  <div class="buttons-panel">
+    <div class="row">
+      <button class="clear" id="acBtn">AC</button>
+      <button class="clear" id="delBtn">⌫</button>
+      <button class="memory" id="mPlusBtn">M+</button>
+      <button class="memory" id="mMinusBtn">M-</button>
+      <button class="memory" id="mrBtn">MR</button>
+      <button class="memory" id="mcBtn">MC</button>
+    </div>
+
+    <div class="row">
+      <button class="function sci-fn" id="sinBtn">sin</button>
+      <button class="function sci-fn" id="cosBtn">cos</button>
+      <button class="function sci-fn" id="tanBtn">tan</button>
+      <button class="function sci-fn" id="sqrtBtn">√</button>
+      <button class="function sci-fn" id="squareBtn">x²</button>
+      <button class="function sci-fn" id="cubeBtn">x³</button>
+    </div>
+
+    <div class="row">
+      <button class="function sci-fn" id="logBtn">log₁₀</button>
+      <button class="function sci-fn" id="lnBtn">ln</button>
+      <button class="function sci-fn" id="expBtn">eˣ</button>
+      <button class="function sci-fn" id="powBtn">xʸ</button>
+      <button class="function sci-fn" id="factBtn">n!</button>
+      <button class="function sci-fn" id="recipBtn">1/x</button>
+    </div>
+
+    <div class="row">
+      <button class="function" id="piBtn">π</button>
+      <button class="function" id="eBtn">e</button>
+      <button class="function" id="tenXBtn">10ˣ</button>
+      <button class="function" id="percentBtn">%</button>
+      <button class="function" id="plusMinusBtn">±</button>
+      <button class="function" id="clearEntry" style="background:#263b4a;">CE</button>
+    </div>
+
+    <div class="row">
+      <button id="num7">7</button>
+      <button id="num8">8</button>
+      <button id="num9">9</button>
+      <button class="operator" id="divideBtn">÷</button>
+    </div>
+
+    <div class="row">
+      <button id="num4">4</button>
+      <button id="num5">5</button>
+      <button id="num6">6</button>
+      <button class="operator" id="multiplyBtn">×</button>
+    </div>
+
+    <div class="row">
+      <button id="num1">1</button>
+      <button id="num2">2</button>
+      <button id="num3">3</button>
+      <button class="operator" id="subtractBtn">−</button>
+    </div>
+
+    <div class="row">
+      <button id="num0">0</button>
+      <button id="dotBtn">.</button>
+      <button class="operator" id="addBtn">+</button>
+      <button class="equal" id="equalBtn">=</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentInput = "0";       
+  let previousValue = null;    
+  let currentOperator = null;  
+  let waitingForOperand = false; 
+  let errorState = false;
+  let memory = 0;
+  let radianMode = false;        
+  let pendingPower = false;       
+  let powerBase = null;
+
+  const displayDiv = document.getElementById("display");
+  const memLed = document.getElementById("memLed");
+
+  function updateDisplay() {
+    if (errorState) {
+      displayDiv.innerText = "ERROR";
+      return;
+    }
+    let val = currentInput;
+    if (val === "") val = "0";
+    if (val.length > 18 && !val.includes("e")) {
+
+      let num = parseFloat(val);
+      if (!isNaN(num)) val = num.toExponential(12);
+    }
+    displayDiv.innerText = val;
+
+    if (memory !== 0) memLed.style.opacity = "1";
+    else memLed.style.opacity = "0.4";
+  }
+
+  function setResult(value) {
+    if (!isFinite(value) || isNaN(value)) {
+      errorState = true;
+      currentInput = "ERROR";
+      updateDisplay();
+      return;
+    }
+    currentInput = value.toString();
+    previousValue = null;
+    currentOperator = null;
+    waitingForOperand = true;
+    errorState = false;
+    updateDisplay();
+  }
+
+  function computeBinary(left, right, op) {
+    let a = parseFloat(left);
+    let b = parseFloat(right);
+    if (isNaN(a) || isNaN(b)) return NaN;
+    switch (op) {
+      case "+": return a + b;
+      case "−": return a - b;
+      case "×": return a * b;
+      case "÷": return b === 0 ? Infinity : a / b;
+      case "^": return Math.pow(a, b);
+      default: return NaN;
+    }
+  }
+
+  function applyOperator(op) {
+    if (errorState) {
+      allClear();
+      return;
+    }
+    if (waitingForOperand && currentOperator !== null) {
+      currentOperator = op;
+      return;
+    }
+    if (previousValue === null) {
+      previousValue = parseFloat(currentInput);
+      currentOperator = op;
+      waitingForOperand = true;
+      return;
+    }
+    let result = computeBinary(previousValue, parseFloat(currentInput), currentOperator);
+    if (!isFinite(result) || isNaN(result)) {
+      errorState = true;
+      updateDisplay();
+      return;
+    }
+    result = parseFloat(result.toFixed(12));
+    previousValue = result;
+    currentInput = result.toString();
+    currentOperator = op;
+    waitingForOperand = true;
+    updateDisplay();
+  }
+
+  function equals() {
+    if (errorState) {
+      allClear();
+      return;
+    }
+    if (previousValue !== null && currentOperator !== null && !waitingForOperand) {
+      let result = computeBinary(previousValue, parseFloat(currentInput), currentOperator);
+      if (!isFinite(result) || isNaN(result)) {
+        errorState = true;
+        updateDisplay();
+        return;
+      }
+      result = parseFloat(result.toFixed(12));
+      currentInput = result.toString();
+      previousValue = null;
+      currentOperator = null;
+      waitingForOperand = true;
+      updateDisplay();
+    } else if (previousValue !== null && waitingForOperand) {
+
+      currentInput = previousValue.toString();
+      previousValue = null;
+      currentOperator = null;
+      waitingForOperand = true;
+      updateDisplay();
+    }
+  }
+
+  function allClear() {
+    currentInput = "0";
+    previousValue = null;
+    currentOperator = null;
+    waitingForOperand = false;
+    errorState = false;
+    updateDisplay();
+  }
+
+  function clearEntry() {
+    if (errorState) allClear();
+    else {
+      currentInput = "0";
+      waitingForOperand = false;
+      updateDisplay();
+    }
+  }
+
+  function backspace() {
+    if (errorState) {
+      allClear();
+      return;
+    }
+    if (waitingForOperand) {
+      return;
+    }
+    if (currentInput.length === 1 || (currentInput.length === 2 && currentInput.startsWith("-"))) {
+      currentInput = "0";
+    } else {
+      currentInput = currentInput.slice(0, -1);
+      if (currentInput === "" || currentInput === "-") currentInput = "0";
+    }
+    updateDisplay();
+  }
+
+  function appendDigit(digit) {
+    if (errorState) allClear();
+    if (waitingForOperand) {
+      currentInput = "0";
+      waitingForOperand = false;
+    }
+    if (digit === "." && currentInput.includes(".")) return;
+    if (currentInput === "0" && digit !== ".") {
+      currentInput = digit;
+    } else {
+      currentInput += digit;
+    }
+    if (currentInput.length > 22) currentInput = currentInput.slice(0, 22);
+    updateDisplay();
+  }
+
+  function toggleSign() {
+    if (errorState) allClear();
+    let val = parseFloat(currentInput);
+    if (isNaN(val)) return;
+    val = -val;
+    currentInput = val.toString();
+    updateDisplay();
+  }
+
+  function percent() {
+    if (errorState) allClear();
+    let val = parseFloat(currentInput);
+    if (isNaN(val)) return;
+    val = val / 100;
+    currentInput = val.toString();
+    updateDisplay();
+  }
+
+  function applyUnary(func) {
+    if (errorState) allClear();
+    let val = parseFloat(currentInput);
+    if (isNaN(val)) return;
+    let result;
+    const toRad = (deg) => deg * Math.PI / 180;
+    switch(func) {
+      case "sin":
+        result = radianMode ? Math.sin(val) : Math.sin(toRad(val));
+        break;
+      case "cos":
+        result = radianMode ? Math.cos(val) : Math.cos(toRad(val));
+        break;
+      case "tan":
+        result = radianMode ? Math.tan(val) : Math.tan(toRad(val));
+        break;
+      case "sqrt":
+        result = val < 0 ? NaN : Math.sqrt(val);
+        break;
+      case "square":
+        result = val * val;
+        break;
+      case "cube":
+        result = val * val * val;
+        break;
+      case "log10":
+        result = val <= 0 ? NaN : Math.log10(val);
+        break;
+      case "ln":
+        result = val <= 0 ? NaN : Math.log(val);
+        break;
+      case "exp":
+        result = Math.exp(val);
+        break;
+      case "tenX":
+        result = Math.pow(10, val);
+        break;
+      case "reciprocal":
+        if (val === 0) { errorState = true; updateDisplay(); return; }
+        result = 1 / val;
+        break;
+      case "factorial":
+        if (val < 0 || !Number.isInteger(val)) { errorState = true; updateDisplay(); return; }
+        let f = 1;
+        for (let i = 2; i <= val; i++) f *= i;
+        result = f;
+        break;
+      default: return;
+    }
+    if (!isFinite(result) || isNaN(result)) {
+      errorState = true;
+      updateDisplay();
+      return;
+    }
+    setResult(parseFloat(result.toFixed(12)));
+  }
+
+  function insertConstant(constVal) {
+    if (errorState) allClear();
+    let c = (constVal === "pi") ? Math.PI : Math.E;
+    if (waitingForOperand) {
+      currentInput = c.toString();
+      waitingForOperand = false;
+      previousValue = null;
+      currentOperator = null;
+    } else {
+      currentInput = c.toString();
+    }
+    updateDisplay();
+  }
+
+  function powerFunction() {
+    if (errorState) allClear();
+    if (waitingForOperand && currentOperator !== null) {
+      currentOperator = "^";
+      return;
+    }
+    if (previousValue === null) {
+      previousValue = parseFloat(currentInput);
+      currentOperator = "^";
+      waitingForOperand = true;
+      return;
+    }
+    applyOperator("^");
+  }
+
+  function memoryAdd() {
+    let val = parseFloat(currentInput);
+    if (isNaN(val)) return;
+    memory += val;
+    updateDisplay();
+  }
+  function memorySubtract() {
+    let val = parseFloat(currentInput);
+    if (isNaN(val)) return;
+    memory -= val;
+    updateDisplay();
+  }
+  function memoryRecall() {
+    if (errorState) allClear();
+    currentInput = memory.toString();
+    waitingForOperand = false;
+    previousValue = null;
+    currentOperator = null;
+    updateDisplay();
+  }
+  function memoryClear() {
+    memory = 0;
+    updateDisplay();
+  }
+
+  function setRadianMode(rad) {
+    radianMode = rad;
+    const degSpan = document.getElementById("degMode");
+    const radSpan = document.getElementById("radMode");
+    if (radianMode) {
+      radSpan.classList.add("active");
+      degSpan.classList.remove("active");
+    } else {
+      degSpan.classList.add("active");
+      radSpan.classList.remove("active");
+    }
+  }
+
+  for (let i = 0; i <= 9; i++) {
+    document.getElementById(`num${i}`).addEventListener("click", () => appendDigit(i.toString()));
+  }
+  document.getElementById("dotBtn").addEventListener("click", () => appendDigit("."));
+  document.getElementById("acBtn").addEventListener("click", allClear);
+  document.getElementById("delBtn").addEventListener("click", backspace);
+  document.getElementById("clearEntry").addEventListener("click", clearEntry);
+  document.getElementById("plusMinusBtn").addEventListener("click", toggleSign);
+  document.getElementById("percentBtn").addEventListener("click", percent);
+  document.getElementById("equalBtn").addEventListener("click", equals);
+
+  document.getElementById("addBtn").addEventListener("click", () => applyOperator("+"));
+  document.getElementById("subtractBtn").addEventListener("click", () => applyOperator("−"));
+  document.getElementById("multiplyBtn").addEventListener("click", () => applyOperator("×"));
+  document.getElementById("divideBtn").addEventListener("click", () => applyOperator("÷"));
+
+  document.getElementById("sinBtn").addEventListener("click", () => applyUnary("sin"));
+  document.getElementById("cosBtn").addEventListener("click", () => applyUnary("cos"));
+  document.getElementById("tanBtn").addEventListener("click", () => applyUnary("tan"));
+  document.getElementById("sqrtBtn").addEventListener("click", () => applyUnary("sqrt"));
+  document.getElementById("squareBtn").addEventListener("click", () => applyUnary("square"));
+  document.getElementById("cubeBtn").addEventListener("click", () => applyUnary("cube"));
+  document.getElementById("logBtn").addEventListener("click", () => applyUnary("log10"));
+  document.getElementById("lnBtn").addEventListener("click", () => applyUnary("ln"));
+  document.getElementById("expBtn").addEventListener("click", () => applyUnary("exp"));
+  document.getElementById("tenXBtn").addEventListener("click", () => applyUnary("tenX"));
+  document.getElementById("recipBtn").addEventListener("click", () => applyUnary("reciprocal"));
+  document.getElementById("factBtn").addEventListener("click", () => applyUnary("factorial"));
+  document.getElementById("powBtn").addEventListener("click", powerFunction);
+  document.getElementById("piBtn").addEventListener("click", () => insertConstant("pi"));
+  document.getElementById("eBtn").addEventListener("click", () => insertConstant("e"));
+
+  document.getElementById("mPlusBtn").addEventListener("click", memoryAdd);
+  document.getElementById("mMinusBtn").addEventListener("click", memorySubtract);
+  document.getElementById("mrBtn").addEventListener("click", memoryRecall);
+  document.getElementById("mcBtn").addEventListener("click", memoryClear);
+
+  const degToggle = document.getElementById("degMode");
+  const radToggle = document.getElementById("radMode");
+  degToggle.addEventListener("click", () => setRadianMode(false));
+  radToggle.addEventListener("click", () => setRadianMode(true));
+
+  window.addEventListener("keydown", (e) => {
+    const key = e.key;
+    const control = ["Enter", "Escape", "Backspace", "Delete", "+", "-", "*", "/", ".", "%"];
+    if (control.includes(key) || (key >= "0" && key <= "9") || key === "^") e.preventDefault();
+    if (key >= "0" && key <= "9") appendDigit(key);
+    else if (key === ".") appendDigit(".");
+    else if (key === "+") applyOperator("+");
+    else if (key === "-") applyOperator("−");
+    else if (key === "*") applyOperator("×");
+    else if (key === "/") applyOperator("÷");
+    else if (key === "Enter") equals();
+    else if (key === "Escape") allClear();
+    else if (key === "Backspace") backspace();
+    else if (key === "Delete") clearEntry();
+    else if (key === "%") percent();
+    else if (key === "^") powerFunction();
+    else if (key === "m" || key === "M") memoryRecall(); 
+  });
+
+  allClear();
+  setRadianMode(false);
+</script>
+</body>
+</html>
